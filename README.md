@@ -60,7 +60,7 @@ Al terminar te indica el `--desfase` que puedes usar la próxima vez.
 
 Busca una canción, le pones un video de YouTube y un mensaje, y genera un enlace para enviar. Trae estilos
 listos (pareja, amigos, cumpleaños, noche, solo la letra) y todo se puede cambiar por separado: sobre, cuenta
-regresiva o botón; video visible u oculto; mensaje al lado, al final o sin él; modo de la letra (karaoke,
+regresiva, las dos o ninguna; video visible u oculto; mensaje al lado, al final o sin él; modo de la letra (karaoke,
 teclado, palabra por palabra, a mano); colores, tipografía, tamaño y adornos.
 
 Está en `docs/` y GitHub Pages la publica con cada push a `main`. Para probarla en local:

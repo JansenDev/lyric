@@ -11,7 +11,12 @@ const MODOS = {
 
 // La primera opción de cada lista es la que se usa si el enlace no dice nada
 const OPCIONES = {
-  a: { nombre: "Cómo empieza", valores: { sobre: "Sobre que se abre", cuenta: "Cuenta regresiva", boton: "Botón de reproducir" } },
+  a: {
+    nombre: "Cómo se abre",
+    valores: { sobre: "Sobre", ambos: "Sobre y cuenta regresiva", cuenta: "Cuenta regresiva", boton: "Sin efecto" },
+    detalles: { sobre: "Se toca, se abre y sale la carta", ambos: "Se abre la carta y empieza a contar",
+      cuenta: "Números grandes antes de la canción", boton: "Solo un botón de reproducir" },
+  },
   n: { nombre: "Segundos de la cuenta", valores: { 5: "5", 3: "3", 10: "10" } },
   v: { nombre: "Video de YouTube", valores: { si: "Se ve", no: "Oculto, solo se escucha" } },
   s: { nombre: "Tu mensaje", valores: { lado: "Junto a la letra", final: "Al terminar la canción", no: "No mostrarlo" } },

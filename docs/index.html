@@ -114,7 +114,7 @@ body > :not(#adornos, #video) { position: relative; }
     <span class="sello"><svg viewBox="0 0 100 100" aria-hidden="true">
       <path d="M50 5c12-5 20 5 28 10s17 14 16 27 6 20-3 31-17 19-31 20-24 5-35-2S6 76 6 62 2 42 9 30 36 9 50 5z"/>
       <circle cx="50" cy="49" r="35" style="fill:var(--acento)"/>
-      <path d="M50 72C16 50 36 26 50 41c14-15 34 9 0 31z"/>
+      <path style="fill:var(--sobre)" d="M50 72C16 50 36 26 50 41c14-15 34 9 0 31z"/>
     </svg></span>
   </button>
   <button class="boton" id="iniciar" hidden></button>
@@ -223,10 +223,11 @@ body > :not(#adornos, #video) { position: relative; }
     $("mensaje").hidden = !carta.m;
     $("firma").hidden = !carta.e;
     $("papel").hidden = mensaje !== "lado";
-    $("sobre").hidden = tema.a !== "sobre";
-    $("iniciar").hidden = tema.a === "sobre";
+    const conSobre = tema.a === "sobre" || tema.a === "ambos";
+    $("sobre").hidden = !conSobre;
+    $("iniciar").hidden = conSobre;
     $("iniciar").textContent = tema.a === "cuenta" ? "Empezar" : "Reproducir";
-    $("pista").textContent = tema.a === "sobre" ? "Toca el sobre para abrirlo" : "Sube el volumen";
+    $("pista").textContent = conSobre ? "Toca el sobre para abrirlo" : "Sube el volumen";
     if (conVideo) $("lugarVideo").replaceWith($("video"));
     $("pausa").hidden = $("reiniciar").hidden = !!conVideo;
     $("cerrada").hidden = false;
@@ -316,9 +317,15 @@ body > :not(#adornos, #video) { position: relative; }
       if (usada) return;
       usada = true;
       cuerpo.add("abriendo");
+      const espera = quieto ? 0 : 1800;
+      if (tema.a === "ambos") {
+        reproductor?.preparar();
+        setTimeout(contar, espera);
+        return;
+      }
       if (carta.y) reproductor?.ir(0); // dentro del toque: el navegador permite el sonido
       const pronto = !!(carta.y && reproductor);
-      setTimeout(() => { mostrar(); if (!pronto) reproductor?.ir(0); }, quieto ? 0 : 1800);
+      setTimeout(() => { mostrar(); if (!pronto) reproductor?.ir(0); }, espera);
     };
 
     $("iniciar").onclick = () => {
@@ -326,6 +333,10 @@ body > :not(#adornos, #video) { position: relative; }
       usada = true;
       if (tema.a === "boton") { mostrar(); reproductor?.ir(0); return; }
       reproductor?.preparar();
+      contar();
+    };
+
+    function contar() {
       let n = +tema.n;
       $("numero").hidden = false;
       const paso = () => {
@@ -338,7 +349,7 @@ body > :not(#adornos, #video) { position: relative; }
         setTimeout(paso, 1000);
       };
       paso();
-    };
+    }
 
     // ---------- Vigila la reproducción: música bloqueada y final de la canción ----------
     setInterval(() => {

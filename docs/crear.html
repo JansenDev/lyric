@@ -38,9 +38,9 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
 #estilos > * { padding-left: 62px; }
 #estilos i { position: absolute; left: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; border: 9px solid; }
 .tarjetas small { font-weight: 400; font-size: 15px; }
-#modos input { position: absolute; opacity: 0; }
-#modos label:has(:checked), #estilos [aria-pressed=true], #pestanas [aria-pressed=true] { background: var(--vino2); color: #fff; }
-#modos label:has(:focus-visible) { outline: 3px solid var(--rojo); outline-offset: 3px; }
+.tarjetas input { position: absolute; opacity: 0; }
+.tarjetas label:has(:checked), #estilos [aria-pressed=true], #pestanas [aria-pressed=true] { background: var(--vino2); color: #fff; }
+.tarjetas label:has(:focus-visible) { outline: 3px solid var(--rojo); outline-offset: 3px; }
 .opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px 10px; align-items: end; }
 select { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid #f0a9b9; border-radius: 10px; background: #fff; font: 400 17px var(--texto); color: inherit; }
 #colores label { flex: 1 1 90px; }
@@ -85,6 +85,11 @@ input[type=color] { width: 100%; height: 48px; padding: 4px; border: 2px solid #
       <h2>Elige un estilo</h2>
       <div class="tarjetas" id="estilos"></div>
       <p class="nota">Cada estilo rellena las opciones de abajo. Después puedes cambiar lo que quieras.</p>
+    </section>
+
+    <section>
+      <h2>Cómo se abre</h2>
+      <fieldset class="tarjetas" id="aperturas" aria-label="Cómo se abre"></fieldset>
     </section>
 
     <section>
@@ -169,7 +174,7 @@ input[type=color] { width: 100%; height: 48px; padding: 4px; border: 2px solid #
     $("pestanas").hidden = !lista;
     aplicarTema($("letras"), carta.t);
     $("contraste").hidden = contraste(carta.t.b, carta.t.x) >= 3;
-    $("campo-n").hidden = carta.t.a !== "cuenta";
+    $("campo-n").hidden = !["cuenta", "ambos"].includes(carta.t.a);
     for (const b of $("estilos").children) {
       const s = ESTILOS[b.dataset.id], t = completarTema({ ...s.t, u: carta.t.u });
       b.setAttribute("aria-pressed", s.o === carta.o && Object.keys(t).every((k) => t[k] === carta.t[k]));
@@ -319,14 +324,18 @@ input[type=color] { width: 100%; height: 48px; padding: 4px; border: 2px solid #
   });
 
   // ---------- Modo y mensaje ----------
-  $("modos").append(...Object.entries(MODOS).map(([id, m]) => {
+  function tarjeta(grupo, id, nombre, detalle, alElegir) {
     const l = document.createElement("label"), i = document.createElement("input"), s = document.createElement("small");
-    Object.assign(i, { type: "radio", name: "modo", value: id, id: "modo-" + id });
-    i.onchange = () => { carta.o = id; letras?.modo(id); actualizar(); };
-    s.textContent = m.detalle;
-    l.append(i, m.nombre, s);
+    Object.assign(i, { type: "radio", name: grupo, value: id, id: grupo + "-" + id });
+    i.onchange = () => { alElegir(id); actualizar(); };
+    s.textContent = detalle;
+    l.append(i, nombre, s);
     return l;
-  }));
+  }
+  $("modos").append(...Object.entries(MODOS).map(([id, m]) =>
+    tarjeta("modo", id, m.nombre, m.detalle, () => { carta.o = id; letras?.modo(id); })));
+  $("aperturas").append(...Object.entries(OPCIONES.a.valores).map(([id, nombre]) =>
+    tarjeta("apertura", id, nombre, OPCIONES.a.detalles[id], () => { carta.t.a = id; })));
 
   // ---------- Estilos y opciones ----------
   $("estilos").append(...Object.entries(ESTILOS).map(([id, e]) => {
@@ -347,7 +356,8 @@ input[type=color] { width: 100%; height: 48px; padding: 4px; border: 2px solid #
     };
     return b;
   }));
-  $("opciones").append(...Object.entries(OPCIONES).map(([k, o]) => {
+  const LISTAS = Object.entries(OPCIONES).filter(([k]) => k !== "a"); // la apertura va en tarjetas
+  $("opciones").append(...LISTAS.map(([k, o]) => {
     const l = document.createElement("label"), s = document.createElement("select");
     l.id = "campo-" + k;
     s.id = "opcion-" + k;
@@ -365,9 +375,9 @@ input[type=color] { width: 100%; height: 48px; padding: 4px; border: 2px solid #
     return l;
   }));
   function mostrarOpciones() {
-    for (const k of [...Object.keys(OPCIONES), ...Object.keys(COLORES)]) $("opcion-" + k).value = carta.t[k];
+    for (const k of [...LISTAS.map(([k]) => k), ...Object.keys(COLORES)]) $("opcion-" + k).value = carta.t[k];
     $("entrada").value = carta.t.u;
-    $("modo-" + carta.o).checked = true;
+    $("modo-" + carta.o).checked = $("apertura-" + carta.t.a).checked = true;
   }
   $("entrada").oninput = () => { carta.t.u = $("entrada").value; actualizar(); };
 
