@@ -124,19 +124,23 @@ function codificar(carta) {
   const base = completarTema({});
   const t = Object.fromEntries(Object.entries(completarTema(carta.t)).filter(([k, v]) => v !== base[k]));
   const bytes = new TextEncoder().encode(JSON.stringify({
-    ...carta, t,
+    l: carta.l, o: carta.o, t,
+    y: carta.y || undefined, d: carta.d || undefined,
+    p: carta.p || undefined, e: carta.e || undefined, m: carta.m || undefined,
     r: carta.r === 1 ? undefined : carta.r,
     k: Object.keys(carta.k ?? {}).length ? carta.k : undefined,
   }));
   let s = "";
   for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+    // iPhone y Mac no reconocen como enlace más de 300 letras seguidas: se parten con puntos
+    .replace(/.{60}(?=.)/g, "$&.");
 }
 
 /** Devuelve la carta o null si el enlace está vacío o roto. */
 function decodificar(texto) {
   try {
-    const s = atob(texto.replace(/-/g, "+").replace(/_/g, "/"));
+    const s = atob(texto.replace(/\./g, "").replace(/-/g, "+").replace(/_/g, "/"));
     const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(s, (x) => x.charCodeAt(0))));
     if (!Number.isInteger(c.l)) return null;
     return {
