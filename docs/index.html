@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una carta para ti</title>
+<meta name="description" content="Alguien te escribió una carta con una canción.">
+<meta property="og:title" content="Una carta para ti">
+<meta property="og:description" content="Alguien te escribió una carta con una canción.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8203f' d='M12 21C-6 10 5-1 12 6c7-7 18 4 0 15z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Courier+Prime&family=Figtree:wght@400;600&family=Gloock&display=swap">
+<link rel="stylesheet" href="carta.css">
+<style>
+body { background: var(--vino); color: #fff; }
+.flor { position: fixed; width: min(62vw, 520px); pointer-events: none; }
+.flor.a { left: max(-26vw, -210px); bottom: max(-24vw, -190px); }
+.flor.b { right: max(-28vw, -230px); top: max(-28vw, -230px); }
+
+#cerrada { position: relative; min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 34px; padding: 24px 16px; text-align: center; }
+#cerrada h1 { font-size: clamp(34px, 6vw, 52px); overflow-wrap: anywhere; max-width: 16ch; }
+#sobre { position: relative; width: min(86vw, 460px); aspect-ratio: 3 / 2; padding: 0; border: 0; background: none; perspective: 1100px; }
+#sobre > span { position: absolute; inset: 0; display: block; }
+#sobre .fondo { background: #e0708b; border-radius: 10px; box-shadow: 0 18px 0 -6px #4c061d; }
+#sobre .hoja { inset: 6% 6% 8%; background: var(--papel); border-radius: 6px; transition: transform .9s .55s cubic-bezier(.3, .8, .3, 1); }
+#sobre .hoja::after { content: ""; position: absolute; inset: 16% 12% 40%; background: repeating-linear-gradient(#f3b6c4 0 2px, transparent 2px 20px); }
+#sobre .lados { background: #ffb0c2; clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%); border-radius: 10px; }
+#sobre .frente { background: var(--rosa); clip-path: polygon(0 100%, 50% 46%, 100% 100%); border-radius: 10px; }
+#sobre .solapa { height: 60%; transform-origin: top; transition: transform .6s ease-in; z-index: 2; }
+#sobre .solapa i { position: absolute; inset: 0; background: #ffc6d2; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+#sobre .sello { inset: 42% auto auto 50%; width: 21%; aspect-ratio: 1; margin-left: -10.5%; z-index: 3; transition: opacity .25s, transform .25s; }
+#sobre:hover .sello { transform: scale(1.07); }
+.abriendo #sobre .solapa { transform: rotateX(178deg); z-index: 0; transition: transform .6s ease-in, z-index 0s .35s; }
+.abriendo #sobre .sello { opacity: 0; transform: scale(1.4); }
+.abriendo #sobre .hoja { transform: translateY(-52%); }
+.abriendo #cerrada { opacity: 0; transition: opacity .45s 1.35s; }
+
+#abierta { position: relative; min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 56px); align-items: center; max-width: 1240px; margin: auto; padding: clamp(24px, 5vw, 64px) max(5vw, 16px); animation: entrar .7s; }
+#abierta.sola { grid-template-columns: minmax(0, 620px); justify-content: center; }
+@keyframes entrar { from { opacity: 0; transform: translateY(24px); } }
+#papel { background: var(--papel); color: var(--tinta); padding: clamp(26px, 5vw, 52px); border-radius: 6px; box-shadow: 0 14px 0 -4px #4c061d; }
+#papel h1 { font-size: clamp(32px, 4.5vw, 46px); color: var(--vino2); overflow-wrap: anywhere; }
+#mensaje { font: 500 clamp(24px, 2.6vw, 29px)/1.4 var(--mano); white-space: pre-wrap; overflow-wrap: anywhere; margin: 22px 0; }
+#firma { font: 600 34px/1.1 var(--mano); color: var(--vino2); margin: 0; text-align: right; overflow-wrap: anywhere; }
+#musica { display: grid; gap: 16px; }
+#musica h2 { font-size: 26px; overflow-wrap: anywhere; }
+#musica h2 small { display: block; font: 400 16px/1.5 var(--texto); color: #ffc6d2; }
+#musica .letras { background-color: #550822; }
+#musica .teclado { background-color: #2a0411; } #musica .palabras { background-color: var(--rojo); } #musica .mano { background-color: var(--papel); }
+#video:not([hidden]) ~ #letras { height: clamp(210px, 32vh, 380px); }
+#aviso { margin: 0; color: #ffc6d2; }
+#portada { position: relative; min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 20px; text-align: center; padding: 24px; }
+#portada h1 { font-size: clamp(38px, 7vw, 64px); max-width: 14ch; }
+#portada p { max-width: 40ch; margin: 0; }
+@media (max-width: 820px) { #abierta { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><g id="petalos"></g></defs>
+</svg>
+<svg class="flor a" viewBox="-100 -100 200 200" aria-hidden="true"><use href="#petalos"/></svg>
+<svg class="flor b" viewBox="-100 -100 200 200" aria-hidden="true"><use href="#petalos"/></svg>
+
+<section id="portada" hidden>
+  <h1>Manda una carta que suena</h1>
+  <p id="textoPortada">Elige una canción, escribe lo que sientes y comparte el enlace. Al abrir el sobre, la letra aparece al ritmo de la música.</p>
+  <a class="boton" href="crear.html">Crear una carta</a>
+</section>
+
+<section id="cerrada" hidden>
+  <h1 id="para"></h1>
+  <button id="sobre" aria-label="Abrir la carta">
+    <span class="fondo"></span>
+    <span class="solapa"><i></i></span>
+    <span class="hoja"></span>
+    <span class="lados"></span>
+    <span class="frente"></span>
+    <span class="sello"><svg viewBox="0 0 100 100" aria-hidden="true">
+      <path fill="#a90f2c" d="M50 5c12-5 20 5 28 10s17 14 16 27 6 20-3 31-17 19-31 20-24 5-35-2S6 76 6 62 2 42 9 30 36 9 50 5z"/>
+      <circle cx="50" cy="49" r="35" fill="#e8203f"/>
+      <path fill="#a90f2c" d="M50 72C16 50 36 26 50 41c14-15 34 9 0 31z"/>
+    </svg></span>
+  </button>
+  <span aria-hidden="true">Toca el sobre para abrirlo</span>
+</section>
+
+<main id="abierta" hidden>
+  <article id="papel">
+    <h1 id="saludo"></h1>
+    <p id="mensaje"></p>
+    <p id="firma"></p>
+  </article>
+  <section id="musica">
+    <h2><span id="cancion"></span><small id="artista"></small></h2>
+    <div class="video" id="video" hidden></div>
+    <button class="boton" id="empezar" hidden>Empezar la letra</button>
+    <div id="letras"></div>
+    <p id="aviso" role="status" hidden></p>
+    <button class="boton suave" id="reintentar" hidden>Volver a intentar</button>
+  </section>
+</main>
+
+<script src="comun.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+
+  // Flor: tres coronas de pétalos, de la más oscura a la más clara
+  const corona = (n, r, rx, ry, color, giro) => Array.from({ length: n }, (_, i) =>
+    `<ellipse cx="0" cy="${-r}" rx="${rx}" ry="${ry}" fill="${color}" transform="rotate(${giro + (360 / n) * i})"/>`).join("");
+  $("petalos").innerHTML = corona(9, 60, 27, 38, "#8f1239", 0) + corona(8, 42, 22, 30, "#b51d49", 20)
+    + corona(7, 26, 16, 21, "#d93a62", 5) + corona(5, 11, 10, 13, "#ff7f9b", 30) + '<circle r="7" fill="#ffc6d2"/>';
+
+  const carta = decodificar(location.hash.slice(1));
+  addEventListener("hashchange", () => location.reload());
+
+  if (!carta) {
+    if (location.hash.length > 1)
+      $("textoPortada").textContent = "Este enlace llegó incompleto. Pide que te lo envíen de nuevo, o crea tu propia carta.";
+    $("portada").hidden = false;
+  } else {
+    $("para").textContent = carta.p ? "Para " + carta.p : "Una carta para ti";
+    $("saludo").textContent = carta.p || "Para ti";
+    $("mensaje").textContent = carta.m;
+    $("firma").textContent = carta.e;
+    $("mensaje").hidden = !carta.m;
+    $("firma").hidden = !carta.e;
+    $("papel").hidden = !carta.m && !carta.p && !carta.e;
+    $("abierta").classList.toggle("sola", $("papel").hidden);
+    $("cerrada").hidden = false;
+
+    let reproductor = null, letras = null, abierta = false;
+    const avisar = (t) => { $("aviso").textContent = t; $("aviso").hidden = !t; };
+
+    async function cargarLetra() {
+      avisar("");
+      $("reintentar").hidden = true;
+      try {
+        const c = await pedirLrclib("get/" + carta.l);
+        $("cancion").textContent = limpiar(c.trackName);
+        $("artista").textContent = limpiar(c.artistName);
+        const lineas = leerLrc(c.syncedLyrics || "");
+        if (!lineas.length) throw new Error("sin letra");
+        letras = crearLetras($("letras"), lineas, {
+          modo: carta.o, desfase: carta.d,
+          alElegir: (l) => reproductor?.ir(l.t + letras.desfase),
+        });
+        letras.conectar(reproductor);
+      } catch {
+        avisar("No se pudo cargar la letra. Revisa tu conexión.");
+        $("reintentar").hidden = false;
+      }
+    }
+
+    function sinVideo(motivo) {
+      reproductor?.cerrar();
+      reproductor = reproductorReloj();
+      letras?.conectar(reproductor);
+      $("video").hidden = true;
+      $("empezar").hidden = false;
+      if (motivo) avisar(motivo + " Puedes ver la letra igualmente.");
+    }
+
+    async function cargarMusica() {
+      if (!carta.y) return sinVideo();
+      $("video").hidden = false;
+      try {
+        reproductor = await reproductorYoutube($("video"), carta.y, sinVideo);
+        letras?.conectar(reproductor);
+        if (abierta) reproductor.tocar();
+      } catch {
+        sinVideo("No se pudo cargar la música.");
+      }
+    }
+
+    $("empezar").onclick = () => { reproductor.ir(0); $("empezar").textContent = "Empezar de nuevo"; };
+    $("reintentar").onclick = cargarLetra;
+
+    // Se carga con el sobre cerrado para que la música arranque en cuanto se abra
+    cargarLetra();
+    cargarMusica();
+
+    $("sobre").onclick = () => {
+      if (abierta) return;
+      abierta = true;
+      document.body.classList.add("abriendo");
+      if (carta.y) reproductor?.tocar(); // dentro del toque: el navegador permite el sonido
+      const espera = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1800;
+      setTimeout(() => {
+        $("cerrada").hidden = true;
+        $("abierta").hidden = false;
+        letras?.modo(carta.o); // con la carta ya visible se puede medir y centrar
+        scrollTo(0, 0);
+      }, espera);
+    };
+  }
+}
+</script>
+</body>
+</html>

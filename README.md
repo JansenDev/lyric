@@ -53,3 +53,15 @@ Si la letra no va a la par de la música, mientras suena:
 | `Ctrl+C` | Salir |
 
 Al terminar te indica el `--desfase` que puedes usar la próxima vez.
+
+## Cartas con canción (web)
+
+En `docs/` hay una página para mandar una canción como carta de amor: `crear.html` busca la canción,
+le pone un video de YouTube y tu mensaje, y genera un enlace; `index.html` es el sobre que abre tu pareja.
+La letra puede salir en modo karaoke, teclado, palabra por palabra o a mano.
+
+```sh
+python3 -m http.server 8123 -d docs    # y abre http://localhost:8123/crear.html
+```
+
+Para que el enlace le funcione a otra persona hay que publicar `docs/`, por ejemplo con GitHub Pages.

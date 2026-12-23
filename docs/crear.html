@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crear una carta</title>
+<meta name="description" content="Crea una carta con una canción y su letra sincronizada.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8203f' d='M12 21C-6 10 5-1 12 6c7-7 18 4 0 15z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Courier+Prime&family=Figtree:wght@400;600&family=Gloock&display=swap">
+<link rel="stylesheet" href="carta.css">
+<style>
+body { background: var(--papel); color: var(--tinta); }
+header { background: var(--vino); color: #fff; padding: clamp(26px, 4vw, 48px) calc(max(5vw, 16px) + max(0px, (100vw - 1240px) / 2)); }
+header h1 { font-size: clamp(34px, 5vw, 52px); }
+header p { margin: 10px 0 0; max-width: 58ch; color: #ffc6d2; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); max-width: 1240px; margin: auto; padding: clamp(28px, 4vw, 52px) max(5vw, 16px) 72px; align-items: start; }
+.pasos { display: grid; gap: 40px; }
+.pasos section, .vista { display: grid; gap: 14px; }
+h2 { font-size: 27px; color: var(--vino2); }
+p { margin: 0; }
+label { font-weight: 600; display: grid; gap: 6px; }
+input[type=text], input[type=search], textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid #f0a9b9; border-radius: 10px; background: #fff; font-weight: 400; font-size: 17px; }
+textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano); }
+.fila { display: flex; flex-wrap: wrap; gap: 10px; }
+.fila > input, .fila > label { flex: 1 1 200px; }
+.nota { font-size: 15px; color: #7d3a50; }
+.error { color: #b00d2b; font-weight: 600; }
+#resultados { display: grid; gap: 4px; max-height: 340px; overflow-y: auto; }
+#resultados button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; text-align: left; padding: 10px 14px; border: 0; border-radius: 10px; background: none; }
+#resultados button:hover { background: var(--rubor); }
+#resultados [aria-pressed=true] { background: var(--vino2); color: #fff; }
+#resultados small { grid-column: 1; font-size: 15px; opacity: .8; }
+#modos { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+#modos label { position: relative; padding: 12px 14px; border-radius: 10px; background: var(--rubor); cursor: pointer; gap: 0; align-content: start; }
+#modos small { font-weight: 400; font-size: 15px; }
+#modos input { position: absolute; opacity: 0; }
+#modos label:has(:checked) { background: var(--vino2); color: #fff; }
+#modos label:has(:focus-visible) { outline: 3px solid var(--rojo); outline-offset: 3px; }
+.vista { position: sticky; top: 20px; }
+.vacia { height: clamp(280px, 46vh, 460px); display: grid; place-content: center; text-align: center; padding: 24px; border-radius: 14px; background: var(--rubor); color: var(--vino); }
+.ajuste { display: grid; gap: 10px; }
+.ajuste .boton { padding-inline: 16px; }
+@media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } .vista { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Crea tu carta con canción</h1>
+  <p>Al terminar tendrás un enlace. Quien lo abra verá un sobre con tu mensaje, y la letra aparecerá al ritmo de la música.</p>
+</header>
+<main>
+  <div class="pasos">
+    <section>
+      <h2>Elige la canción</h2>
+      <form class="fila" id="buscar" role="search">
+        <input type="search" id="consulta" aria-label="Artista o canción" placeholder="Artista o canción" required>
+        <button class="boton">Buscar</button>
+      </form>
+      <p class="nota" id="estado" role="status">Solo salen canciones con letra sincronizada.</p>
+      <div id="resultados"></div>
+    </section>
+
+    <section>
+      <h2>Ponle música</h2>
+      <p>Busca la canción en YouTube, copia el enlace del video y pégalo aquí. Conviene uno que dure lo mismo que la letra.</p>
+      <a class="boton suave" id="irYoutube" href="https://www.youtube.com/" target="_blank" rel="noopener" style="justify-self:start">Buscar en YouTube</a>
+      <label>Enlace de YouTube
+        <input type="text" id="youtube" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=...">
+      </label>
+      <p class="nota" id="notaYoutube" role="status">Si lo dejas vacío, la carta solo mostrará la letra, sin sonido.</p>
+    </section>
+
+    <section>
+      <h2>Cómo aparece la letra</h2>
+      <fieldset id="modos" aria-label="Modo de la letra"></fieldset>
+    </section>
+
+    <section>
+      <h2>Escribe tu mensaje</h2>
+      <div class="fila">
+        <label>Para <input type="text" id="para" maxlength="60" autocomplete="off"></label>
+        <label>De <input type="text" id="de" maxlength="60" autocomplete="off"></label>
+      </div>
+      <label>Mensaje <textarea id="mensaje" maxlength="1500"></textarea></label>
+    </section>
+
+    <section>
+      <h2>Comparte la carta</h2>
+      <p class="nota" id="falta">Primero elige una canción.</p>
+      <div class="fila" id="acciones" hidden>
+        <button class="boton" id="copiar">Copiar enlace</button>
+        <a class="boton suave" id="abrir" target="_blank" rel="noopener">Ver la carta</a>
+      </div>
+      <input type="text" id="enlace" aria-label="Enlace de la carta" readonly hidden>
+      <p class="nota" id="local" hidden>Estás probando en tu equipo: este enlace no le abrirá a nadie más hasta que la página esté publicada en internet.</p>
+      <p class="nota">El mensaje va dentro del enlace y no se guarda en ningún servidor. Quien tenga el enlace puede leerlo.</p>
+    </section>
+  </div>
+
+  <aside class="vista">
+    <h2 id="tituloVista">Vista previa</h2>
+    <div class="vacia" id="vacia">Aquí verás la letra cuando elijas una canción.</div>
+    <div class="video" id="video" hidden></div>
+    <button class="boton" id="empezar" hidden>Empezar la letra</button>
+    <div id="letras" hidden></div>
+    <div class="ajuste" id="ajuste" hidden>
+      <p>¿No va a la par? Pulsa el botón (o la barra espaciadora) justo cuando empiece a cantarse un verso.</p>
+      <div class="fila">
+        <button class="boton" id="aqui">Un verso empieza ahora</button>
+        <button class="boton suave" id="antes" aria-label="Adelantar la letra 0,1 segundos">− 0,1 s</button>
+        <button class="boton suave" id="despues" aria-label="Retrasar la letra 0,1 segundos">+ 0,1 s</button>
+      </div>
+      <p class="nota" id="desfase" role="status"></p>
+    </div>
+  </aside>
+</main>
+
+<script src="comun.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const CLAVE = "carta-borrador";
+  const carta = { l: 0, y: "", d: 0, o: "karaoke", p: "", e: "", m: "" };
+  let lineas = [], letras = null, reproductor = null, turnoVideo = 0, turnoBusqueda = 0;
+
+  const estado = (t, error) => { $("estado").textContent = t; $("estado").classList.toggle("error", !!error); };
+  const notaYoutube = (t, error) => { $("notaYoutube").textContent = t; $("notaYoutube").classList.toggle("error", !!error); };
+
+  function actualizar() {
+    const lista = !!carta.l;
+    $("falta").hidden = lista;
+    $("acciones").hidden = $("enlace").hidden = !lista;
+    $("local").hidden = !lista || !(location.protocol === "file:" || /^(localhost|127\.|\[::1\])/.test(location.hostname));
+    if (lista) $("enlace").value = $("abrir").href = new URL("index.html#" + codificar(carta), location.href).href;
+    $("desfase").textContent = carta.d
+      ? `La letra sale ${Math.abs(carta.d).toFixed(2).replace(".", ",")} s más ${carta.d > 0 ? "tarde" : "temprano"}.`
+      : "Sin ajuste.";
+    try { localStorage.setItem(CLAVE, JSON.stringify(carta)); } catch {}
+  }
+
+  function ajustar(d) {
+    carta.d = Math.round(d * 100) / 100;
+    if (letras) letras.desfase = carta.d;
+    actualizar();
+  }
+
+  // ---------- Canción ----------
+  function elegir(c, conservar) {
+    carta.l = c.id;
+    lineas = leerLrc(c.syncedLyrics);
+    const nombre = limpiar(c.artistName) + " " + limpiar(c.trackName);
+    $("irYoutube").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(nombre);
+    $("tituloVista").textContent = limpiar(c.trackName);
+    $("vacia").hidden = true;
+    $("letras").hidden = false;
+    letras?.cerrar();
+    letras = crearLetras($("letras"), lineas, {
+      modo: carta.o, desfase: carta.d,
+      alElegir: (l) => reproductor?.ir(l.t + carta.d),
+    });
+    if (!conservar) {
+      // Otra canción: el video y el ajuste de la anterior ya no sirven
+      $("youtube").value = carta.y = "";
+      ajustar(0);
+      notaYoutube(`La letra dura ${minutos(c.duration)}. Busca un video de duración parecida.`);
+    }
+    ponerMusica();
+    actualizar();
+  }
+
+  $("buscar").onsubmit = async (e) => {
+    e.preventDefault();
+    const q = $("consulta").value.trim();
+    if (!q) return;
+    const turno = ++turnoBusqueda;
+    estado("Buscando…");
+    $("resultados").replaceChildren();
+    try {
+      const datos = (await pedirLrclib("search?q=" + encodeURIComponent(q))).filter((c) => c.syncedLyrics);
+      if (turno !== turnoBusqueda) return;
+      estado(datos.length ? "Elige la versión. Si hay varias iguales, fíjate en la duración."
+        : "No hay letra sincronizada para esa búsqueda. Prueba con el título y el artista.");
+      $("resultados").replaceChildren(...datos.map((c) => {
+        const b = document.createElement("button");
+        const titulo = document.createElement("span"), quien = document.createElement("small"), dura = document.createElement("span");
+        titulo.textContent = limpiar(c.trackName);
+        quien.textContent = [limpiar(c.artistName), limpiar(c.albumName)].filter(Boolean).join(", ");
+        dura.textContent = minutos(c.duration);
+        b.append(titulo, dura, quien);
+        b.type = "button";
+        b.setAttribute("aria-pressed", c.id === carta.l);
+        b.onclick = () => {
+          for (const x of $("resultados").children) x.setAttribute("aria-pressed", x === b);
+          if (c.id !== carta.l) elegir(c);
+        };
+        return b;
+      }));
+    } catch {
+      if (turno === turnoBusqueda) estado("No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.", true);
+    }
+  };
+
+  // ---------- Música ----------
+  async function ponerMusica() {
+    const turno = ++turnoVideo;
+    reproductor?.cerrar();
+    reproductor = null;
+    $("video").replaceChildren();
+    $("video").hidden = $("ajuste").hidden = !carta.y;
+    $("empezar").hidden = !!carta.y || !carta.l;
+    if (!carta.y) {
+      reproductor = reproductorReloj();
+      letras?.conectar(reproductor);
+      return;
+    }
+    letras?.conectar(null);
+    try {
+      const r = await reproductorYoutube($("video"), carta.y,
+        (m) => { if (turno === turnoVideo) notaYoutube(m + " Prueba con otro.", true); });
+      if (turno !== turnoVideo) return;
+      reproductor = r;
+      letras?.conectar(r);
+    } catch {
+      if (turno === turnoVideo) notaYoutube("No se pudo cargar YouTube. Revisa tu conexión.", true);
+    }
+  }
+
+  $("youtube").oninput = () => {
+    const texto = $("youtube").value.trim(), id = idYoutube(texto);
+    if (texto && !id) notaYoutube("Ese enlace no parece de un video de YouTube.", true);
+    else notaYoutube(id ? "Dale a reproducir en la vista previa y comprueba que la letra vaya a la par."
+      : "Si lo dejas vacío, la carta solo mostrará la letra, sin sonido.");
+    if (id !== carta.y) { carta.y = id; ajustar(0); ponerMusica(); }
+  };
+
+  $("empezar").onclick = () => reproductor?.ir(0);
+
+  // ---------- Sincronización, igual que en la consola ----------
+  function sincronizar() {
+    if (!carta.y || !reproductor) return;
+    const ahora = reproductor.tiempo();
+    const cantadas = lineas.filter((l) => l.texto);
+    if (!cantadas.length) return;
+    const lejos = (l) => Math.abs(ahora - (l.t + carta.d));
+    ajustar(ahora - cantadas.reduce((a, b) => (lejos(b) < lejos(a) ? b : a)).t);
+  }
+  $("aqui").onclick = sincronizar;
+  $("antes").onclick = () => ajustar(carta.d - 0.1);
+  $("despues").onclick = () => ajustar(carta.d + 0.1);
+  addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat || !carta.y || e.target.closest("input, textarea, button, a")) return;
+    e.preventDefault();
+    sincronizar();
+  });
+
+  // ---------- Modo y mensaje ----------
+  $("modos").append(...Object.entries(MODOS).map(([id, m]) => {
+    const l = document.createElement("label"), i = document.createElement("input"), s = document.createElement("small");
+    Object.assign(i, { type: "radio", name: "modo", value: id, id: "modo-" + id });
+    i.onchange = () => { carta.o = id; letras?.modo(id); actualizar(); };
+    s.textContent = m.detalle;
+    l.append(i, m.nombre, s);
+    return l;
+  }));
+
+  const campos = { para: "p", de: "e", mensaje: "m" };
+  for (const [id, clave] of Object.entries(campos))
+    $(id).oninput = () => { carta[clave] = $(id).value; actualizar(); };
+
+  $("copiar").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("enlace").value);
+      $("copiar").textContent = "Enlace copiado";
+    } catch {
+      $("enlace").select();
+      $("copiar").textContent = "Cópialo de aquí abajo";
+    }
+    setTimeout(() => ($("copiar").textContent = "Copiar enlace"), 2500);
+  };
+
+  // ---------- Recuperar el borrador ----------
+  try {
+    const b = JSON.parse(localStorage.getItem(CLAVE));
+    if (b) Object.assign(carta, decodificar(codificar(b)));
+  } catch {}
+  for (const [id, clave] of Object.entries(campos)) $(id).value = carta[clave];
+  $("modo-" + carta.o).checked = true;
+  if (carta.y) $("youtube").value = "https://www.youtube.com/watch?v=" + carta.y;
+  if (carta.l) {
+    pedirLrclib("get/" + carta.l).then((c) => { if (carta.l === c.id) elegir(c, true); })
+      .catch(() => estado("No se pudo recuperar la canción de tu borrador. Búscala de nuevo.", true));
+  }
+  actualizar();
+}
+</script>
+</body>
+</html>
