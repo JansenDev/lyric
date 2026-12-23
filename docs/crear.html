@@ -137,6 +137,7 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--vi
       <p class="nota" id="falta">Primero elige una canción.</p>
       <p class="error" id="sinSonido" role="status" hidden>Esta canción todavía no va a sonar: falta pegar el enlace de YouTube en «Ponle música».</p>
       <div class="fila" id="acciones" hidden>
+        <button class="boton" id="enviar" hidden>Enviar</button>
         <button class="boton" id="copiar">Copiar enlace</button>
         <a class="boton suave" id="abrir" target="_blank" rel="noopener">Abrir en otra pestaña</a>
       </div>
@@ -486,6 +487,15 @@ input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--vi
   const campos = { para: "p", de: "e", mensaje: "m" };
   for (const [id, clave] of Object.entries(campos))
     $(id).oninput = () => { carta[clave] = $(id).value; actualizar(); };
+
+  // En celulares: el menú del teléfono recibe un enlace de verdad, no texto pegado
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    $("enviar").hidden = false;
+    $("copiar").classList.add("suave");
+    $("enviar").onclick = () => navigator.share({ url: $("enlace").value }).catch((e) => {
+      if (e.name !== "AbortError") $("copiar").click(); // cerrar el menú no es un error
+    });
+  }
 
   $("copiar").onclick = async () => {
     try {
