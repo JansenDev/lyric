@@ -74,6 +74,19 @@ function aplicarTema(el, t) {
   for (const [k, x] of Object.entries(v)) el.style.setProperty(k, x);
 }
 
+// ---------- Velocidad al escribir ----------
+
+const LENTO = 0.2, RAPIDO = 3; // 1 = normal; 0 = repartir el verso en todo su tiempo
+const velocidadValida = (v) => v === 0 || (Number.isFinite(v) && v >= LENTO && v <= RAPIDO);
+
+/** Segundos que tarda en escribirse un verso de `n` trozos que dura `hueco` en la canción. */
+function duracionVerso(n, hueco, modo, velocidad) {
+  const natural = n * (modo === "palabras" ? 0.38 : 0.075);
+  // Nunca pasa de `hueco`: el verso siempre queda completo antes del siguiente
+  if (velocidad === 0) return Math.min(hueco * 0.95, natural * 8) || 0.01;
+  return Math.min(hueco * (velocidad < 1 ? 0.95 : 0.75), natural / velocidad) || 0.01;
+}
+
 // ---------- Letras ----------
 
 /** Convierte un LRC en [{t, texto}] ordenado por tiempo (igual que letras_sync.py). */
@@ -110,7 +123,11 @@ function codificar(carta) {
   // Solo viaja lo que cambia respecto al tema por defecto, para que el enlace sea corto
   const base = completarTema({});
   const t = Object.fromEntries(Object.entries(completarTema(carta.t)).filter(([k, v]) => v !== base[k]));
-  const bytes = new TextEncoder().encode(JSON.stringify({ ...carta, t }));
+  const bytes = new TextEncoder().encode(JSON.stringify({
+    ...carta, t,
+    r: carta.r === 1 ? undefined : carta.r,
+    k: Object.keys(carta.k ?? {}).length ? carta.k : undefined,
+  }));
   let s = "";
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -128,6 +145,8 @@ function decodificar(texto) {
       d: Number.isFinite(c.d) ? c.d : 0,
       o: Object.hasOwn(MODOS, c.o) ? c.o : "karaoke",
       t: completarTema(c.t),
+      r: velocidadValida(c.r) ? c.r : 1,
+      k: Object.fromEntries(Object.entries(c.k ?? {}).filter(([i, v]) => /^\d{1,3}$/.test(i) && velocidadValida(v))),
       p: limpiar(c.p), e: limpiar(c.e), m: limpiar(c.m),
     };
   } catch {
@@ -223,7 +242,7 @@ function reproductorReloj() {
  * Dibuja la letra en `caja`. Cada cuadro se calcula solo a partir del tiempo de la música,
  * así pausar, adelantar o cambiar el desfase nunca descuadra la animación.
  */
-function crearLetras(caja, lineas, { modo = "karaoke", desfase = 0, alElegir } = {}) {
+function crearLetras(caja, lineas, { modo = "karaoke", desfase = 0, velocidad = 1, versos = {}, alCambiar, alElegir } = {}) {
   let reproductor = null, actual = -2, cuadro = 0;
   let filas = [], trozos = [];
 
@@ -287,12 +306,12 @@ function crearLetras(caja, lineas, { modo = "karaoke", desfase = 0, alElegir } =
         });
       }
       actual = i;
+      alCambiar?.(i);
     }
     if (i < 0 || !trozos[i].length) return;
     // Termina de escribir antes de que llegue el verso siguiente
     const hueco = (lineas[i + 1]?.t ?? lineas[i].t + 5) - lineas[i].t;
-    const ritmo = modo === "palabras" ? 0.38 : 0.075;
-    const dura = Math.min(hueco * 0.75, trozos[i].length * ritmo) || 0.01;
+    const dura = duracionVerso(trozos[i].length, hueco, modo, versos[i] ?? velocidad);
     const listos = Math.min(trozos[i].length,
       1 + Math.floor(((ahora - lineas[i].t - desfase) / dura) * trozos[i].length));
     trozos[i].forEach((s, n) => {
@@ -311,6 +330,7 @@ function crearLetras(caja, lineas, { modo = "karaoke", desfase = 0, alElegir } =
   return {
     conectar(r) { reproductor = r; },
     modo(m) { modo = m; construir(); },
+    velocidades(general, porVerso) { velocidad = general; versos = porVerso; },
     get desfase() { return desfase; },
     set desfase(d) { desfase = Math.round(d * 100) / 100; },
     cerrar() { cancelAnimationFrame(cuadro); caja.replaceChildren(); },

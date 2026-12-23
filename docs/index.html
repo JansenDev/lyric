@@ -255,7 +255,7 @@ body > :not(#adornos, #video) { position: relative; }
         const ultima = lineas.at(-1);
         fin = ultima.t + carta.d + (ultima.texto ? 5 : 1);
         letras = crearLetras($("letras"), lineas, {
-          modo: carta.o, desfase: carta.d,
+          modo: carta.o, desfase: carta.d, velocidad: carta.r, versos: carta.k,
           alElegir: (l) => { ponerPausa(false); reproductor?.ir(l.t + letras.desfase); },
         });
         letras.conectar(reproductor);
