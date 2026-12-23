@@ -233,7 +233,7 @@ body > :not(#adornos, #video) { position: relative; }
     $("cerrada").hidden = false;
 
     let reproductor = null, letras = null, fin = Infinity;
-    let usada = false, abierta = false, pausada = false, mostrado = false, atascado = 0;
+    let usada = false, abierta = false, pausada = false, mostrado = false, atascado = 0, haSonado = false;
     const avisar = (t) => { $("aviso").textContent = t; $("aviso").hidden = !t; };
 
     async function cargarLetra() {
@@ -356,8 +356,11 @@ body > :not(#adornos, #video) { position: relative; }
       if (!abierta || !reproductor) return;
       const suena = reproductor.sonando(), termino = reproductor.terminado();
       cuerpo.toggle("sonando", suena);
-      if (cuerpo.contains("oculto") && carta.y && !$("video").hidden) {
-        atascado = suena || pausada || termino ? 0 : atascado + 1;
+      if (carta.y && !$("video").hidden) {
+        haSonado ||= suena && reproductor.tiempo() > 0.5;
+        // Con el video a la vista, pararlo después de que sonó es decisión de quien mira
+        const normal = suena || pausada || termino || (conVideo && haSonado);
+        atascado = normal ? 0 : atascado + 1;
         if (atascado === 8) { cuerpo.add("rescate"); avisar("Toca el video para que empiece a sonar."); }
         if (suena && cuerpo.contains("rescate")) { cuerpo.remove("rescate"); avisar(""); }
       }
