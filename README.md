@@ -54,14 +54,17 @@ Si la letra no va a la par de la música, mientras suena:
 
 Al terminar te indica el `--desfase` que puedes usar la próxima vez.
 
-## Cartas con canción (web)
+## Dedicatorias con canción (web)
 
-En `docs/` hay una página para mandar una canción como carta de amor: `crear.html` busca la canción,
-le pone un video de YouTube y tu mensaje, y genera un enlace; `index.html` es el sobre que abre tu pareja.
-La letra puede salir en modo karaoke, teclado, palabra por palabra o a mano.
+**https://jansendev.github.io/lyric/crear.html**
+
+Busca una canción, le pones un video de YouTube y un mensaje, y genera un enlace para enviar. Trae estilos
+listos (pareja, amigos, cumpleaños, noche, solo la letra) y todo se puede cambiar por separado: sobre, cuenta
+regresiva o botón; video visible u oculto; mensaje al lado, al final o sin él; modo de la letra (karaoke,
+teclado, palabra por palabra, a mano); colores, tipografía, tamaño y adornos.
+
+Está en `docs/` y GitHub Pages la publica con cada push a `main`. Para probarla en local:
 
 ```sh
 python3 -m http.server 8123 -d docs    # y abre http://localhost:8123/crear.html
 ```
-
-Para que el enlace le funcione a otra persona hay que publicar `docs/`, por ejemplo con GitHub Pages.

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crear una carta</title>
-<meta name="description" content="Crea una carta con una canción y su letra sincronizada.">
+<title>Dedica una canción</title>
+<meta name="description" content="Crea una dedicatoria con una canción y su letra sincronizada.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8203f' d='M12 21C-6 10 5-1 12 6c7-7 18 4 0 15z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Courier+Prime&family=Figtree:wght@400;600&family=Gloock&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Courier+Prime&family=Figtree:wght@400;600&family=Gloock&family=Lilita+One&display=swap">
 <link rel="stylesheet" href="carta.css">
 <style>
 body { background: var(--papel); color: var(--tinta); }
@@ -33,12 +33,20 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
 #resultados button:hover { background: var(--rubor); }
 #resultados [aria-pressed=true] { background: var(--vino2); color: #fff; }
 #resultados small { grid-column: 1; font-size: 15px; opacity: .8; }
-#modos { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
-#modos label { position: relative; padding: 12px 14px; border-radius: 10px; background: var(--rubor); cursor: pointer; gap: 0; align-content: start; }
-#modos small { font-weight: 400; font-size: 15px; }
+.tarjetas { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.tarjetas > * { position: relative; display: grid; padding: 12px 14px; border: 0; border-radius: 10px; background: var(--rubor); cursor: pointer; gap: 0; align-content: start; text-align: left; font-weight: 600; }
+#estilos > * { padding-left: 62px; }
+#estilos i { position: absolute; left: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; border: 9px solid; }
+.tarjetas small { font-weight: 400; font-size: 15px; }
 #modos input { position: absolute; opacity: 0; }
-#modos label:has(:checked) { background: var(--vino2); color: #fff; }
+#modos label:has(:checked), #estilos [aria-pressed=true], #pestanas [aria-pressed=true] { background: var(--vino2); color: #fff; }
 #modos label:has(:focus-visible) { outline: 3px solid var(--rojo); outline-offset: 3px; }
+.opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px 10px; align-items: end; }
+select { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid #f0a9b9; border-radius: 10px; background: #fff; font: 400 17px var(--texto); color: inherit; }
+#colores label { flex: 1 1 90px; }
+input[type=color] { width: 100%; height: 48px; padding: 4px; border: 2px solid #f0a9b9; border-radius: 10px; background: #fff; cursor: pointer; }
+#final { width: 100%; height: min(640px, 76vh); border: 0; border-radius: 14px; background: var(--rubor); }
+#taller { display: grid; gap: 14px; }
 .vista { position: sticky; top: 20px; }
 .vacia { height: clamp(280px, 46vh, 460px); display: grid; place-content: center; text-align: center; padding: 24px; border-radius: 14px; background: var(--rubor); color: var(--vino); }
 .ajuste { display: grid; gap: 10px; }
@@ -48,8 +56,8 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
 </head>
 <body>
 <header>
-  <h1>Crea tu carta con canción</h1>
-  <p>Al terminar tendrás un enlace. Quien lo abra verá un sobre con tu mensaje, y la letra aparecerá al ritmo de la música.</p>
+  <h1>Dedica una canción</h1>
+  <p>Para tu pareja, tus amigos o quien quieras. Elige la canción y el estilo, y al terminar tendrás un enlace para enviar.</p>
 </header>
 <main>
   <div class="pasos">
@@ -70,12 +78,28 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
       <label>Enlace de YouTube
         <input type="text" id="youtube" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=...">
       </label>
-      <p class="nota" id="notaYoutube" role="status">Si lo dejas vacío, la carta solo mostrará la letra, sin sonido.</p>
+      <p class="nota" id="notaYoutube" role="status">Si lo dejas vacío, solo se verá la letra, sin sonido.</p>
+    </section>
+
+    <section>
+      <h2>Elige un estilo</h2>
+      <div class="tarjetas" id="estilos"></div>
+      <p class="nota">Cada estilo rellena las opciones de abajo. Después puedes cambiar lo que quieras.</p>
     </section>
 
     <section>
       <h2>Cómo aparece la letra</h2>
-      <fieldset id="modos" aria-label="Modo de la letra"></fieldset>
+      <fieldset class="tarjetas" id="modos" aria-label="Modo de la letra"></fieldset>
+    </section>
+
+    <section>
+      <h2>Personaliza</h2>
+      <div class="opciones" id="opciones"></div>
+      <div class="fila" id="colores"></div>
+      <p class="error" id="contraste" role="status" hidden>La letra casi no se distingue del fondo. Elige colores más distintos.</p>
+      <label>Texto de la entrada
+        <input type="text" id="entrada" maxlength="80" autocomplete="off" placeholder="Si lo dejas vacío: Para (nombre)">
+      </label>
     </section>
 
     <section>
@@ -88,13 +112,13 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
     </section>
 
     <section>
-      <h2>Comparte la carta</h2>
+      <h2>Comparte el enlace</h2>
       <p class="nota" id="falta">Primero elige una canción.</p>
       <div class="fila" id="acciones" hidden>
         <button class="boton" id="copiar">Copiar enlace</button>
-        <a class="boton suave" id="abrir" target="_blank" rel="noopener">Ver la carta</a>
+        <a class="boton suave" id="abrir" target="_blank" rel="noopener">Abrir en otra pestaña</a>
       </div>
-      <input type="text" id="enlace" aria-label="Enlace de la carta" readonly hidden>
+      <input type="text" id="enlace" aria-label="Enlace para enviar" readonly hidden>
       <p class="nota" id="local" hidden>Estás probando en tu equipo: este enlace no le abrirá a nadie más hasta que la página esté publicada en internet.</p>
       <p class="nota">El mensaje va dentro del enlace y no se guarda en ningún servidor. Quien tenga el enlace puede leerlo.</p>
     </section>
@@ -102,6 +126,12 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
 
   <aside class="vista">
     <h2 id="tituloVista">Vista previa</h2>
+    <div class="fila" id="pestanas" hidden>
+      <button class="boton suave" id="verAjuste" aria-pressed="true">Letra y ajuste</button>
+      <button class="boton suave" id="verFinal" aria-pressed="false">Como se verá</button>
+    </div>
+    <iframe id="final" title="Resultado" allow="autoplay" hidden></iframe>
+    <div id="taller">
     <div class="vacia" id="vacia">Aquí verás la letra cuando elijas una canción.</div>
     <div class="video" id="video" hidden></div>
     <button class="boton" id="empezar" hidden>Empezar la letra</button>
@@ -115,6 +145,7 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
       </div>
       <p class="nota" id="desfase" role="status"></p>
     </div>
+    </div>
   </aside>
 </main>
 
@@ -123,7 +154,7 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
 {
   const $ = (id) => document.getElementById(id);
   const CLAVE = "carta-borrador";
-  const carta = { l: 0, y: "", d: 0, o: "karaoke", p: "", e: "", m: "" };
+  const carta = { l: 0, y: "", d: 0, o: "karaoke", t: completarTema({}), p: "", e: "", m: "" };
   let lineas = [], letras = null, reproductor = null, turnoVideo = 0, turnoBusqueda = 0;
 
   const estado = (t, error) => { $("estado").textContent = t; $("estado").classList.toggle("error", !!error); };
@@ -135,11 +166,42 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
     $("acciones").hidden = $("enlace").hidden = !lista;
     $("local").hidden = !lista || !(location.protocol === "file:" || /^(localhost|127\.|\[::1\])/.test(location.hostname));
     if (lista) $("enlace").value = $("abrir").href = new URL("index.html#" + codificar(carta), location.href).href;
+    $("pestanas").hidden = !lista;
+    aplicarTema($("letras"), carta.t);
+    $("contraste").hidden = contraste(carta.t.b, carta.t.x) >= 3;
+    $("campo-n").hidden = carta.t.a !== "cuenta";
+    for (const b of $("estilos").children) {
+      const s = ESTILOS[b.dataset.id], t = completarTema({ ...s.t, u: carta.t.u });
+      b.setAttribute("aria-pressed", s.o === carta.o && Object.keys(t).every((k) => t[k] === carta.t[k]));
+    }
+    refrescarFinal();
     $("desfase").textContent = carta.d
       ? `La letra sale ${Math.abs(carta.d).toFixed(2).replace(".", ",")} s más ${carta.d > 0 ? "tarde" : "temprano"}.`
       : "Sin ajuste.";
     try { localStorage.setItem(CLAVE, JSON.stringify(carta)); } catch {}
   }
+
+  // ---------- Resultado: la página real dentro de un marco ----------
+  let esperaFinal = 0, vistoFinal = "";
+  function refrescarFinal() {
+    clearTimeout(esperaFinal);
+    if ($("final").hidden || !carta.l) return;
+    esperaFinal = setTimeout(() => {
+      if (vistoFinal === $("enlace").value) return;
+      vistoFinal = $("enlace").value;
+      $("final").contentWindow.location.replace(vistoFinal);
+    }, 500);
+  }
+  function verFinal(si) {
+    $("final").hidden = !si;
+    $("taller").hidden = si;
+    $("verFinal").setAttribute("aria-pressed", si);
+    $("verAjuste").setAttribute("aria-pressed", !si);
+    if (si) { reproductor?.pausar(); refrescarFinal(); }
+    else { vistoFinal = ""; $("final").contentWindow.location.replace("about:blank"); letras?.modo(carta.o); }
+  }
+  $("verFinal").onclick = () => verFinal(true);
+  $("verAjuste").onclick = () => verFinal(false);
 
   function ajustar(d) {
     carta.d = Math.round(d * 100) / 100;
@@ -232,7 +294,7 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
     const texto = $("youtube").value.trim(), id = idYoutube(texto);
     if (texto && !id) notaYoutube("Ese enlace no parece de un video de YouTube.", true);
     else notaYoutube(id ? "Dale a reproducir en la vista previa y comprueba que la letra vaya a la par."
-      : "Si lo dejas vacío, la carta solo mostrará la letra, sin sonido.");
+      : "Si lo dejas vacío, solo se verá la letra, sin sonido.");
     if (id !== carta.y) { carta.y = id; ajustar(0); ponerMusica(); }
   };
 
@@ -251,7 +313,7 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
   $("antes").onclick = () => ajustar(carta.d - 0.1);
   $("despues").onclick = () => ajustar(carta.d + 0.1);
   addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || e.repeat || !carta.y || e.target.closest("input, textarea, button, a")) return;
+    if (e.code !== "Space" || e.repeat || !carta.y || $("taller").hidden || e.target.closest("input, textarea, select, button, a")) return;
     e.preventDefault();
     sincronizar();
   });
@@ -265,6 +327,49 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
     l.append(i, m.nombre, s);
     return l;
   }));
+
+  // ---------- Estilos y opciones ----------
+  $("estilos").append(...Object.entries(ESTILOS).map(([id, e]) => {
+    const b = document.createElement("button"), i = document.createElement("i"), s = document.createElement("small");
+    const t = completarTema(e.t);
+    b.type = "button";
+    b.dataset.id = id;
+    i.style.background = t.c;
+    i.style.borderColor = t.b;
+    s.textContent = e.detalle;
+    b.append(i, e.nombre, s);
+    b.onclick = () => {
+      carta.o = e.o;
+      carta.t = completarTema({ ...e.t, u: carta.t.u });
+      mostrarOpciones();
+      letras?.modo(carta.o);
+      actualizar();
+    };
+    return b;
+  }));
+  $("opciones").append(...Object.entries(OPCIONES).map(([k, o]) => {
+    const l = document.createElement("label"), s = document.createElement("select");
+    l.id = "campo-" + k;
+    s.id = "opcion-" + k;
+    s.append(...Object.entries(o.valores).map(([v, texto]) => new Option(texto, v)));
+    s.onchange = () => { carta.t[k] = s.value; actualizar(); };
+    l.append(o.nombre, s);
+    return l;
+  }));
+  $("colores").append(...Object.entries(COLORES).map(([k, c]) => {
+    const l = document.createElement("label"), i = document.createElement("input");
+    i.type = "color";
+    i.id = "opcion-" + k;
+    i.oninput = () => { carta.t[k] = i.value; actualizar(); };
+    l.append(c.nombre, i);
+    return l;
+  }));
+  function mostrarOpciones() {
+    for (const k of [...Object.keys(OPCIONES), ...Object.keys(COLORES)]) $("opcion-" + k).value = carta.t[k];
+    $("entrada").value = carta.t.u;
+    $("modo-" + carta.o).checked = true;
+  }
+  $("entrada").oninput = () => { carta.t.u = $("entrada").value; actualizar(); };
 
   const campos = { para: "p", de: "e", mensaje: "m" };
   for (const [id, clave] of Object.entries(campos))
@@ -287,7 +392,7 @@ textarea { min-height: 170px; resize: vertical; font: 500 24px/1.35 var(--mano);
     if (b) Object.assign(carta, decodificar(codificar(b)));
   } catch {}
   for (const [id, clave] of Object.entries(campos)) $(id).value = carta[clave];
-  $("modo-" + carta.o).checked = true;
+  mostrarOpciones();
   if (carta.y) $("youtube").value = "https://www.youtube.com/watch?v=" + carta.y;
   if (carta.l) {
     pedirLrclib("get/" + carta.l).then((c) => { if (carta.l === c.id) elegir(c, true); })
